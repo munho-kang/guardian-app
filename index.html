@@ -8,165 +8,447 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="우리집 지킴이">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f2f4f6">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>우리집 지킴이</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+/* ============================================================
+   디자인 규칙
+   - 글꼴: Pretendard 하나만 사용
+   - 간격: 4px 단위 (4·8·12·16·20·24·32)
+   - 글자 크기: 12·13·15·17·20·24·28 (본문 15px, 줄간격 1.5) + 큰 점수 숫자 40
+   - 굵기: 400 본문 · 600 강조 · 700 제목·숫자
+   - 모서리: 12 작은 요소 · 16 버튼·목록 · 20 카드
+   - 대비: 글자는 배경 대비 4.5:1 이상 (WCAG AA)
+   - 누르는 곳: 최소 44×44px
+   - 색: 아래 팔레트 밖의 색은 쓰지 않음 (60-30-10 규칙)
+       60% 무채색 바탕(흰색·회색) · 30% 글자(먹색) · 10% 대표색(지킴이 블루)
+       대표색 = 파랑 하나. 버튼·선택된 것·안전 상태·로고에만 씀. 화면 전체를 칠하지 않음
+       상태색 = 노랑(의심)·빨강(위험) 두 개. 상태를 알릴 때만 씀
+       각 색은 '진한 색 / 연한 배경' 한 쌍씩만 둠
+   ============================================================ */
 :root{
   color-scheme:light;
-  --bg:#fff; --card:#f4f3f0; --line:#dddcd7;
-  --ink:#0b0b0b; --ink2:#52514e; --ink3:#8a8984;
-  --vision:#2a78d6; --vision-soft:#e3eefb;
-  --audio:#eb6834;  --audio-soft:#fdebe3;
-  --text:#1baf7a;   --text-soft:#e0f5ec;
-  --ok-bg:#ecece9; --ok-ink:#3d3c39;
-  --warn-bg:#fff1c7; --warn-ink:#6b4a00;
-  --danger:#c62828; --danger-bg:#fde4e4;
+  /* ── 팔레트 ──
+     무채색  #ffffff  #f2f4f6  #e5e8eb  #b0b8c1  #636d7a  #4e5968  #191f28
+     대표색  #2272eb (글자용 #1b64da · 연한 배경 #e8f3ff)
+     의심    #f59f00 (글자용 #8a5300 · 연한 배경 #fff5e0)
+     위험    #dc2638 (글자용 #c01d2e · 연한 배경 #ffeef0)             */
+  --bg:#f2f4f6; --card:#fff; --fill:#f2f4f6; --line:#e5e8eb;
+  --ink:#191f28; --ink2:#4e5968; --ink3:#636d7a; --ink4:#b0b8c1;
+  --pri:#2272eb; --pri-ink:#1b64da; --pri-soft:#e8f3ff;
+  /* 30초 그래프의 세 항목: 새 색을 만들지 않고 대표색 + 무채색 두 단계로 구분 */
+  --vision:var(--pri); --audio:var(--ink2); --text:var(--ink4);
+  /* 안전 = 대표색 (초록을 따로 두지 않음) */
+  --ok:var(--pri); --ok-ink:var(--pri-ink); --ok-bg:var(--pri-soft);
+  /* 상태색 (의심·위험에만) */
+  --warn:#f59f00; --warn-ink:#8a5300; --warn-bg:#fff5e0;
+  --danger:#dc2638; --danger-ink:#c01d2e; --danger-bg:#ffeef0;
+  /* 글자 크기 */
+  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:20px; --fs-2xl:24px; --fs-3xl:28px; --fs-4xl:40px;
+  /* 간격 */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
+  /* 모서리 */
+  --r-sm:12px; --r-md:16px; --r-lg:20px; --r-full:999px;
+  --ease:cubic-bezier(.3,.9,.3,1);
   --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:var(--bg);font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);word-break:keep-all;-webkit-text-size-adjust:100%;
+body{background:var(--bg);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:var(--fs-md);line-height:1.5;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
   display:flex;flex-direction:column;height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;transition:transform .12s}
+button:active{transform:scale(.98)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:var(--r-sm)}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num,.val,.n,strong,b[id$="Num"]{font-variant-numeric:tabular-nums}
 
-/* 화면(뷰) 전환 */
-.view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;flex-direction:column;padding-bottom:16px}
+/* 화면 전환 */
+.view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;flex-direction:column;padding-bottom:var(--s6)}
 .view.on{display:flex}
-.view>*{flex-shrink:0} /* 내용이 많을 때 막대·그래프가 찌그러지지 않고 스크롤되게 */
+.view>*{flex-shrink:0}
 
-/* 공통 머리글 */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--st) + 14px) 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.top b{font-size:22px;font-weight:900;letter-spacing:-.02em}
-.top .room{font-size:13px;color:var(--ink2);margin-top:2px}
-.back{font-size:32px;line-height:1;font-weight:400;min-width:44px;min-height:44px;margin:-6px 0 -6px -12px}
+/* 머리글 */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--st) + var(--s4)) var(--s5) var(--s3);display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
+.top b{display:block;font-size:var(--fs-2xl);font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.top .room{font-size:var(--fs-sm);color:var(--ink3);margin-top:2px}
+.back{width:44px;height:44px;margin:0 var(--s1) 0 calc(-1 * var(--s3));display:grid;place-items:center;border-radius:var(--r-sm)}
+.back svg{width:24px;height:24px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:600;color:var(--ok-ink);background:var(--ok-bg);padding:6px var(--s3);border-radius:var(--r-full)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-.who{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:3px 10px 3px 4px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
-.who i{width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-size:11px;display:grid;place-items:center}
-.v{--c:var(--vision);--soft:var(--vision-soft)}
-.a{--c:var(--audio);--soft:var(--audio-soft)}
-.t{--c:var(--text);--soft:var(--text-soft)}
-
-.chip{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;font-size:var(--fs-sm);font-weight:600;line-height:1;padding:6px var(--s3);border-radius:var(--r-full);white-space:nowrap}
 .chip.ok{background:var(--ok-bg);color:var(--ok-ink)}
 .chip.warn{background:var(--warn-bg);color:var(--warn-ink)}
-.chip.danger{background:var(--danger);color:#fff}
+.chip.danger{background:var(--danger-bg);color:var(--danger-ink)}
 
-.banner{background:var(--danger);color:#fff;padding:13px 20px;font-size:15px;font-weight:700;display:none;justify-content:space-between;align-items:center;width:100%;text-align:left}
+/* 확인 안 한 위험 알림 배너 */
+.banner{display:none;margin:0 var(--s4) var(--s3);width:calc(100% - 2 * var(--s4));min-height:52px;border-radius:var(--r-md);background:var(--danger-bg);color:var(--danger-ink);padding:var(--s3) var(--s4);font-size:var(--fs-md);font-weight:600;justify-content:space-between;align-items:center;gap:var(--s2);text-align:left}
 .banner.on{display:flex}
 
-.scorecard{margin:0 16px;border-radius:20px;background:var(--card);padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
-.scorecard .lbl{font-size:13px;color:var(--ink2)}
-.scorecard .num{font-size:44px;font-weight:900;letter-spacing:-.02em;line-height:1.1;transition:color .3s}
-.sec{font-size:14px;font-weight:700;color:var(--ink2);padding:20px 20px 8px;display:flex;justify-content:space-between}
-.sec span+span{font-weight:400;color:var(--ink3)}
+/* 상태 카드 */
+.hero{margin:0 var(--s4);border-radius:var(--r-lg);padding:var(--s6) var(--s5) var(--s5);background:var(--card);transition:background .3s,color .3s}
+.hero-row{display:flex;align-items:center;gap:var(--s4)}
+.hero-txt{flex:1;min-width:0}
+.hero-ic{width:48px;height:48px;border-radius:var(--r-md);display:grid;place-items:center;background:var(--ok-bg);color:var(--ok);transition:background .3s,color .3s}
+.hero-ic svg{width:24px;height:24px}
+.hero-title{font-size:var(--fs-xl);font-weight:700;line-height:1.35;letter-spacing:-.02em}
+.hero-sub{font-size:var(--fs-sm);color:var(--ink2);margin-top:2px}
+.hero-score{display:flex;justify-content:space-between;align-items:baseline;margin-top:var(--s5)}
+.hero-score span{font-size:var(--fs-sm);color:var(--ink3);font-weight:600}
+.hero-score b{font-size:var(--fs-3xl);font-weight:700;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gauge{position:relative;height:8px;border-radius:var(--r-full);background:var(--fill);margin-top:var(--s2)}
+.gauge i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ok);transition:width .7s var(--ease),background .3s}
+.gauge em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--card);transition:background .3s}
+.gscale{position:relative;height:16px;margin-top:var(--s2);font-size:var(--fs-xs);line-height:16px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.gscale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.gscale span:first-child{transform:none} .gscale span:last-child{transform:translateX(-100%)}
+.hero[data-lv="1"] .hero-ic{background:var(--warn-bg);color:var(--warn-ink)}
+.hero[data-lv="1"] .gauge i{background:var(--warn)}
+/* 위험: 카드는 흰색 그대로, 아이콘·제목·게이지만 빨강 (배경까지 칠하지 않음) */
+.hero[data-lv="2"] .hero-ic{background:var(--danger-bg);color:var(--danger)}
+.hero[data-lv="2"] .hero-title{color:var(--danger-ink)}
+.hero[data-lv="2"] .gauge i{background:var(--danger)}
 
-/* 세 갈래 가로 막대 (기준선 0.4 의심 / 0.7 위험) */
-.hchart{position:relative;margin:4px 16px 0;padding-bottom:24px;display:flex;flex-direction:column;gap:16px}
-.hplot{position:absolute;top:10px;bottom:22px;left:56px;right:52px;pointer-events:none}
-.hgrid{position:absolute;top:0;bottom:0;border-left:1px solid #efeeea}
-.hgrid span,.hthr em{position:absolute;bottom:-18px;transform:translateX(-50%);font-size:11px;font-style:normal;white-space:nowrap;color:var(--ink3)}
-.hthr{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--ink3);z-index:2}
-.hthr em{color:var(--ink2);font-weight:700}
-.hthr.red{border-color:var(--danger)} .hthr.red em{color:var(--danger)}
-.zone{position:relative;padding-top:22px}
-.zone::before{content:"";position:absolute;top:9px;left:0;right:0;height:8px;border:2px solid var(--c);border-bottom:0;border-radius:4px 4px 0 0}
-.zone .who{position:absolute;top:0;left:10px;z-index:3;font-size:12px;padding:2px 8px 2px 3px;box-shadow:0 0 0 3px var(--bg)}
-.zone .who i{width:16px;height:16px;font-size:9.5px}
-.hrow{display:grid;grid-template-columns:48px 1fr 44px;gap:8px;align-items:center}
-.hrow b{font-size:15px}
-.track{position:relative;z-index:1;height:24px}
-.hbar{height:100%;width:0;border-radius:0 5px 5px 0;background:var(--c);transition:width .7s cubic-bezier(.3,.9,.3,1)}
-.hrow .val{font-size:17px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+/* 상태 카드가 이미 빨간 위험 상태면 위쪽 배너는 중복이라 숨김 */
+#v-live:has(.hero[data-lv="2"]) .banner{display:none}
 
-/* 시간 흐름 묶음 막대 */
-.chart{position:relative;margin:0 16px;height:160px;padding:16px 50px 0 32px}
+/* 알림 상세 요약 카드: 지난 기록이라 흰 카드에 상태색만 포인트로 */
+.sum{margin:0 var(--s4);background:var(--card);border-radius:var(--r-lg);padding:var(--s5)}
+.sum-top{display:flex;justify-content:space-between;align-items:center}
+.sum-lbl{font-size:var(--fs-sm);color:var(--ink3);font-weight:600}
+.sum-num{display:block;font-size:var(--fs-4xl);font-weight:700;line-height:1.15;letter-spacing:-.02em;margin-top:var(--s1);font-variant-numeric:tabular-nums}
+.sum .gauge{margin-top:var(--s4)}
+.sum-msg{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:var(--s3);border-radius:var(--r-md);background:var(--fill);font-size:var(--fs-md);font-weight:600}
+.sum-ic{display:grid;flex:none}
+.sum-ic svg{width:20px;height:20px}
+/* 상태색은 칩·게이지·아이콘에만. 숫자와 문장은 기본 글자색 */
+.sum-msg{color:var(--ink2);font-weight:500}
+.sum[data-lv="1"] .gauge i{background:var(--warn)}
+.sum[data-lv="1"] .sum-ic{color:var(--warn)}
+.sum[data-lv="2"] .gauge i{background:var(--danger)}
+.sum[data-lv="2"] .sum-ic{color:var(--danger)}
+
+/* 구역 제목 */
+.sec{font-size:var(--fs-lg);font-weight:700;line-height:1.4;padding:var(--s8) var(--s5) var(--s3);display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
+.sec span+span{font-size:var(--fs-sm);font-weight:400;color:var(--ink3)}
+
+/* 갈래 색 */
+.v{--c:var(--vision)} .a{--c:var(--audio)} .t{--c:var(--text)}
+.ava svg{width:18px;height:18px}
+.ava{width:32px;height:32px;border-radius:var(--r-sm);background:var(--fill);color:var(--ink2);font-size:var(--fs-sm);font-weight:700;font-style:normal;display:grid;place-items:center;flex:none}
+
+/* 갈래별 위험율 */
+.hchart{margin:0 var(--s4);background:var(--card);border-radius:var(--r-lg);padding:var(--s1) var(--s5) var(--s4)}
+.brow{padding:var(--s4) 0}
+.brow+.brow{border-top:1px solid var(--line)}
+.brow-head{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s3)}
+.brow-head b{font-size:var(--fs-md);font-weight:600}
+.brow-head small{font-size:var(--fs-sm);color:var(--ink3)}
+.brow-head .val{margin-left:auto;font-size:var(--fs-lg);font-weight:700;transition:color .3s}
+/* 막대는 평소 대표색, 0.7을 넘은 갈래만 빨강. 숫자·글자는 기본색 유지 */
+.track{position:relative;height:8px;border-radius:var(--r-full);background:var(--fill)}
+.hbar{height:100%;width:0;border-radius:var(--r-full);background:var(--pri);transition:width .7s var(--ease),background .3s}
+.brow.hi .hbar{background:var(--danger)}
+.tk{position:absolute;top:-4px;bottom:-4px;border-left:2px dotted var(--ink4)}
+.tk.red{border-color:var(--ink2)}
+.scale{display:flex;gap:var(--s4);justify-content:flex-end;font-size:var(--fs-xs);color:var(--ink3);padding-top:var(--s1)}
+.scale .tk{position:static;display:inline-block;height:12px;margin-right:var(--s1);vertical-align:-2px}
+
+.meta{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);margin:var(--s4) var(--s5) 0;font-size:var(--fs-xs);color:var(--ink3);font-variant-numeric:tabular-nums}
+.meta span{display:flex;align-items:center;gap:var(--s1)}
+.meta svg{width:14px;height:14px;flex:none}
+
+/* 시연 모드 */
+.demo{margin:var(--s8) var(--s4) 0;background:var(--card);border-radius:var(--r-lg);padding:var(--s5) var(--s4)}
+.demo .lbl{font-size:var(--fs-sm);color:var(--ink3);font-weight:600;margin:0 var(--s1) var(--s3)}
+.seg{display:flex;gap:var(--s1);background:var(--fill);border-radius:var(--r-md);padding:var(--s1)}
+.seg button{flex:1;min-height:44px;border-radius:var(--r-sm);font-size:var(--fs-md);font-weight:600;color:var(--ink3)}
+.seg button.sel{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.demo p{font-size:var(--fs-md);color:var(--ink2);margin:var(--s3) var(--s1) 0}
+.demo p b{font-weight:600;color:var(--ink)}
+
+/* 알림 기록 */
+.list{display:flex;flex-direction:column;gap:var(--s2);margin:0 var(--s4)}
+.rec{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:72px;text-align:left;background:var(--card);border-radius:var(--r-lg);padding:var(--s4)}
+.ric{width:44px;height:44px;border-radius:var(--r-md);display:grid;place-items:center;flex:none;background:var(--fill);color:var(--ink3)}
+.ric svg{width:24px;height:24px}
+.rec.danger .ric{background:var(--danger-bg);color:var(--danger)}
+.rec.warn .ric{background:var(--warn-bg);color:var(--warn-ink)}
+.rec div{flex:1;min-width:0}
+.rec b{font-size:var(--fs-md);font-weight:600;display:flex;align-items:center;gap:6px}
+.rec small{display:block;font-size:var(--fs-sm);color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .n{font-size:var(--fs-lg);font-weight:700}
+.rec.danger .n{color:var(--danger-ink)}
+.rec .chev{color:var(--ink4);width:20px;height:20px;flex:none}
+.new{font-size:var(--fs-xs);font-weight:600;line-height:1;color:#fff;background:var(--danger);border-radius:6px;padding:4px 6px}
+.empty{text-align:center;color:var(--ink3);padding:80px 0;font-size:var(--fs-md)}
+
+/* 최근 30초 그래프 */
+.tcard{margin:0 var(--s4);background:var(--card);border-radius:var(--r-lg);padding:var(--s6) var(--s4) var(--s4)}
+.chart{position:relative;height:144px;padding:0 48px 0 28px}
 .plot{position:relative;height:100%;display:flex;justify-content:space-around;align-items:flex-end;border-bottom:1px solid var(--line)}
-.gridl{position:absolute;left:0;right:0;border-top:1px solid #efeeea;font-size:11px;color:var(--ink3)}
-.gridl span{position:absolute;left:-30px;top:-8px;width:24px;text-align:right}
-.thr{position:absolute;left:0;right:0;border-top:1.5px dashed var(--danger);z-index:2}
-.thr em{position:absolute;right:-50px;top:-8px;width:46px;font-size:11px;line-height:1.1;font-style:normal;color:var(--danger);font-weight:700;text-align:right}
-.col{width:14%;height:100%;display:flex;align-items:flex-end;gap:2px}
-.col .bar{flex:1;border-radius:3px 3px 0 0;background:var(--c);height:0;transition:height .7s cubic-bezier(.3,.9,.3,1)}
-.txl{display:flex;justify-content:space-around;margin:6px 66px 0 48px;font-size:11px;color:var(--ink3)}
-.txl span{width:14%;text-align:center}
-.legend{display:flex;gap:14px;justify-content:center;font-size:13px;margin-top:10px}
-.legend span{display:flex;align-items:center;gap:5px}
-.legend span::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--c)}
+.gridl{position:absolute;left:0;right:0;border-top:1px solid var(--fill);font-size:var(--fs-xs);color:var(--ink3)}
+.gridl span{position:absolute;left:-28px;top:-9px;width:20px;text-align:right}
+.thr{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink3);z-index:2}
+.thr em{position:absolute;right:-48px;top:-9px;width:44px;font-size:var(--fs-xs);font-style:normal;color:var(--ink2);font-weight:600;text-align:right}
+.col{width:13%;height:100%;display:flex;align-items:flex-end;gap:2px}
+.col .bar{flex:1;border-radius:4px 4px 0 0;background:var(--c);height:0;transition:height .7s var(--ease)}
+.txl{display:flex;justify-content:space-around;margin:var(--s2) 48px 0 28px;font-size:var(--fs-xs);color:var(--ink3);font-variant-numeric:tabular-nums}
+.txl span{width:13%;text-align:center}
+.legend{display:flex;gap:var(--s4);justify-content:center;font-size:var(--fs-sm);color:var(--ink2);margin-top:var(--s4)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
 
-/* 근거 카드 */
-.evid{margin:0 16px;display:flex;flex-direction:column;gap:8px}
-.ev{display:flex;align-items:center;gap:10px;border-radius:12px;background:var(--soft);padding:12px 12px;font-size:15px;border-left:5px solid var(--c)}
-.ev b{width:40px;flex:none}
-.ev span{flex:1;color:var(--ink2)}
-.ev strong{font-size:17px;font-variant-numeric:tabular-nums}
-.ev .who{flex:none;font-size:11px;padding:2px 7px 2px 2px;background:#fff}
-.ev .who i{width:15px;height:15px;font-size:9px}
+/* 근거 */
+.evid{margin:0 var(--s4);background:var(--card);border-radius:var(--r-lg);padding:0 var(--s5)}
+.ev{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) 0}
+.ev+.ev{border-top:1px solid var(--line)}
+.ev div{flex:1;min-width:0}
+.ev small{display:block;font-size:var(--fs-sm);color:var(--ink3)}
+.ev span{display:block;font-size:var(--fs-md);font-weight:600;margin-top:2px}
+.ev strong{font-size:var(--fs-lg);font-weight:700}
 
-.actions{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 16px 4px;background:linear-gradient(transparent,var(--bg) 14px);margin-top:auto}
-.actions button{flex:1;min-height:52px;border-radius:14px;font-size:16px;font-weight:700;background:var(--card)}
+/* 아래 고정 버튼 */
+.actions{position:sticky;bottom:0;display:flex;gap:var(--s2);padding:var(--s4) var(--s4) var(--s1);background:linear-gradient(rgba(242,244,246,0),var(--bg) var(--s4));margin-top:auto}
+.actions button{flex:1;min-height:52px;border-radius:var(--r-md);font-size:var(--fs-md);font-weight:600;background:var(--card)}
+.actions .call{background:var(--pri-soft);color:var(--pri-ink)}
 .actions .sos{background:var(--danger);color:#fff}
-.actions .done{opacity:.45}
-
-.privacy{margin:14px 16px 0;font-size:13px;color:var(--ink2);background:var(--card);border-radius:12px;padding:10px 12px}
-.updated{font-size:12px;color:var(--ink3);text-align:center;margin-top:10px;font-variant-numeric:tabular-nums}
-
-/* 시연용 상황 바꾸기 */
-.demo{margin:18px 16px 0;border:1.5px dashed var(--line);border-radius:16px;padding:12px}
-.demo .lbl{font-size:12px;color:var(--ink3);font-weight:700;margin-bottom:8px}
-.seg{display:flex;gap:6px}
-.seg button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);font-size:14px;font-weight:700}
-.seg button.sel{border-color:var(--ink);background:var(--ink);color:#fff}
-.demo p{font-size:14px;color:var(--ink2);line-height:1.55;margin-top:10px}
-
-/* 알림 기록 목록 */
-.list{display:flex;flex-direction:column;gap:10px;margin:4px 16px 0}
-.rec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px;background:var(--card);padding:14px 16px;border-left:6px solid var(--ink3);min-height:72px}
-.rec.danger{border-color:var(--danger)} .rec.warn{border-color:#e0a800}
-.rec div{flex:1}
-.rec b{font-size:16px;display:block}
-.rec small{font-size:13px;color:var(--ink2)}
-.rec .n{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
-.rec.danger .n{color:var(--danger)}
-.rec .new{font-size:11px;font-weight:700;color:#fff;background:var(--danger);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px}
-.empty{text-align:center;color:var(--ink3);padding:60px 0;font-size:15px}
+.actions .done{color:var(--ink3)}
 
 /* 설정 */
-.group{margin:0 16px;border-radius:16px;background:var(--card);overflow:hidden}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;font-size:15px;min-height:52px}
+.group{margin:0 var(--s4);border-radius:var(--r-lg);background:var(--card);overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:var(--s3) var(--s5);font-size:var(--fs-md);min-height:56px}
 .row+.row{border-top:1px solid var(--line)}
-.row span{color:var(--ink2);font-size:14px;text-align:right}
-.row input{font:inherit;font-size:16px;border:0;background:#fff;border-radius:10px;padding:8px 10px;width:60%;text-align:right}
-.team{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
-.danger-txt{color:var(--danger);font-weight:700;width:100%;text-align:left}
-.foot{font-size:12px;color:var(--ink3);text-align:center;margin:18px 16px 0;line-height:1.6}
+.row>span{color:var(--ink3);font-size:var(--fs-sm);text-align:right}
+.row input{font:inherit;font-size:16px;/* 16px 미만이면 iOS가 확대함 */border:0;background:var(--fill);border-radius:var(--r-sm);padding:10px var(--s3);min-height:44px;width:56%;text-align:right;outline:none}
+.row input::placeholder{color:var(--ink4)}
+.row input:focus{box-shadow:0 0 0 2px var(--pri)}
+.mem{display:flex;align-items:center;gap:var(--s3);font-weight:600}
+.danger-txt{color:var(--danger-ink);font-weight:600;width:100%;text-align:left}
+.foot{font-size:var(--fs-xs);color:var(--ink3);text-align:center;margin:var(--s6) var(--s4) 0;line-height:1.7}
 
 /* 아래 탭 */
-.tabbar{flex:none;display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:var(--sb)}
-.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;font-size:12px;color:var(--ink3);position:relative}
-.tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tabbar .on{color:var(--ink);font-weight:700}
-.tabbar .dot{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--danger);display:none}
+.tabbar{flex:none;display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:var(--sb)}
+.tabbar button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-xs);font-weight:600;color:var(--ink3);position:relative}
+.tabbar button:active{transform:none}
+.tabbar svg{width:24px;height:24px}
+.tabbar .on{color:var(--ink)}
+.tabbar .dot{position:absolute;top:6px;left:calc(50% + 6px);width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid var(--card);box-sizing:content-box;display:none}
 .tabbar .dot.on{display:block}
+
+/* ============ 처음 시작 화면 (온보딩) ============ */
+body.onb .view,body.onb .tabbar{display:none!important}
+.ob{flex:1;min-height:0;overflow-y:auto;display:none;flex-direction:column;background:var(--card);padding:calc(var(--st) + var(--s3)) var(--s5) calc(var(--sb) + var(--s5))}
+.ob.on{display:flex}
+.ob-body{flex:1;display:flex;flex-direction:column}
+.ob h1{font-size:var(--fs-2xl);font-weight:700;line-height:1.35;letter-spacing:-.02em;margin-top:var(--s6)}
+.ob .desc{font-size:var(--fs-md);color:var(--ink2);margin-top:var(--s2)}
+.ob-foot{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s6)}
+.btn{width:100%;min-height:56px;border-radius:var(--r-md);background:var(--pri);color:#fff;font-size:var(--fs-lg);font-weight:600}
+.btn:disabled{background:var(--line);color:var(--ink3);cursor:default;transform:none}
+.btn-ghost{width:100%;min-height:48px;border-radius:var(--r-md);color:var(--ink3);font-size:var(--fs-md);font-weight:600}
+.ob-top{display:flex;align-items:center;gap:var(--s2);min-height:48px}
+.ob-top .back{margin:0 0 0 calc(-1 * var(--s3))}
+.steps{flex:1;display:flex;gap:var(--s1);margin-right:var(--s2)}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.steps i.on{background:var(--pri)}
+.skip{margin-left:auto;min-height:44px;padding:0 var(--s2);color:var(--ink3);font-size:var(--fs-md);font-weight:600}
+.ob-ic{width:64px;height:64px;border-radius:var(--r-lg);display:grid;place-items:center;background:var(--pri-soft);color:var(--pri);margin-top:var(--s6)}
+.ob-ic svg{width:32px;height:32px}
+.ob-ic+h1{margin-top:var(--s5)}
+
+/* 스플래시 */
+/* 스플래시도 앱과 같은 흰 바탕. 대표색은 로고에만 */
+#ob-splash{align-items:center;justify-content:center;background:var(--card);color:var(--ink);text-align:center;cursor:pointer}
+.logo{width:88px;height:88px;border-radius:28px;background:var(--pri);color:#fff;display:grid;place-items:center;margin:0 auto}
+.logo svg{width:48px;height:48px}
+#ob-splash b{display:block;font-size:var(--fs-3xl);font-weight:700;letter-spacing:-.02em;margin-top:var(--s5)}
+#ob-splash p{font-size:var(--fs-md);color:var(--ink3);margin-top:var(--s1)}
+#ob-splash.on .logo{animation:pop .6s var(--ease) both}
+#ob-splash.on b,#ob-splash.on p{animation:rise .6s .15s var(--ease) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+
+/* 소개 슬라이드 */
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--s5));scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;padding:0 var(--s5);display:flex;flex-direction:column;justify-content:center}
+.art{height:240px;border-radius:var(--r-lg);background:var(--fill);display:grid;place-items:center}
+.art svg{width:200px;height:160px}
+.slide h1{margin-top:var(--s8)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:var(--s6)}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .25s,background .25s}
+.dots i.on{width:20px;background:var(--ink)}
+
+/* 알림 미리보기 */
+.noti{display:flex;gap:var(--s3);margin-top:var(--s8);background:var(--fill);border-radius:var(--r-lg);padding:var(--s4)}
+.noti .nic{width:40px;height:40px;border-radius:var(--r-sm);background:var(--pri);color:#fff;display:grid;place-items:center;flex:none}
+.noti .nic svg{width:22px;height:22px}
+.noti div{flex:1;min-width:0}
+.noti small{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--ink3)}
+.noti b{display:block;font-size:var(--fs-md);font-weight:600;margin-top:2px}
+.noti span{display:block;font-size:var(--fs-sm);color:var(--ink2)}
+
+/* 입력 */
+.field{margin-top:var(--s6)}
+.field label{display:block;font-size:var(--fs-sm);color:var(--ink3);font-weight:600;margin-bottom:var(--s2)}
+.field input{width:100%;min-height:56px;border:0;border-radius:var(--r-md);background:var(--fill);padding:0 var(--s4);font:inherit;font-size:var(--fs-lg);outline:none}
+.field input::placeholder{color:var(--ink4)}
+.field input:focus{box-shadow:0 0 0 2px var(--pri)}
+.field .code{font-size:var(--fs-3xl);font-weight:700;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}
+.hint{font-size:var(--fs-sm);color:var(--ink3);margin-top:var(--s2)}
+.conn{display:none;align-items:center;gap:var(--s3);margin-top:var(--s4);background:var(--ok-bg);color:var(--ok-ink);border-radius:var(--r-md);padding:var(--s4);font-weight:600}
+.conn.on{display:flex}
+.conn svg{width:24px;height:24px;flex:none}
+.conn small{display:block;font-size:var(--fs-sm);font-weight:400}
+.picks{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}
+.pick{min-height:52px;border-radius:var(--r-md);background:var(--fill);color:var(--ink2);font-size:var(--fs-md);font-weight:600;border:2px solid transparent}
+.pick.sel{background:var(--pri-soft);color:var(--pri-ink);border-color:var(--pri)}
+
+/* 완료 */
+#ob-done .ob-body{align-items:center;justify-content:center;text-align:center}
+.done-ic{width:88px;height:88px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center}
+.done-ic svg{width:44px;height:44px;stroke-width:2.5}
+#ob-done.on .done-ic{animation:pop .6s var(--ease) both}
+#ob-done h1{margin-top:var(--s6)}
+.link-txt{width:100%;text-align:left;font-weight:600}
+
+/* ============ 입력 없는 갈래 (말소리 없음·카메라 꺼짐 등) ============ */
+.brow.off b,.brow.off small{color:var(--ink3)}
+.brow.off .ava{color:var(--ink4)}
+.brow.off .val{font-size:var(--fs-sm);font-weight:600;color:var(--ink3)}
+.brow.off .track{background:repeating-linear-gradient(-45deg,var(--fill) 0 6px,var(--line) 6px 12px)}
+.brow.off .tk{opacity:.4}
+.ev.off span,.ev.off strong{color:var(--ink3);font-weight:500}
+
+/* ============ 잘못 울린 알림 시트 · 알림 토스트 ============ */
+.sheet-bg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:var(--s3) var(--s5) calc(var(--sb) + var(--s4));transform:translateY(100%);transition:transform .25s var(--ease)}
+.sheet-bg.on .sheet{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto var(--s5)}
+.sheet h2{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em}
+.sheet .desc{font-size:var(--fs-md);color:var(--ink2);margin:var(--s2) 0 var(--s5)}
+.sheet .ob-foot{margin-top:var(--s5)}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 136px);transform:translate(-50%,16px);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;font-size:var(--fs-sm);font-weight:600;text-align:center;padding:var(--s3) var(--s4);border-radius:var(--r-md);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 설정: 기기 상태 · 스위치 ============ */
+.row>.l{color:var(--ink);font-size:var(--fs-md);text-align:left}
+.row .l small{display:block;font-size:var(--fs-sm);color:var(--ink3);margin-top:2px}
+button.row{width:100%;text-align:left}
+.sw{width:48px;height:28px;border-radius:var(--r-full);background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+[aria-checked="true"] .sw{background:var(--pri)}
+[aria-checked="true"] .sw::after{transform:translateX(20px)}
+.note{font-size:var(--fs-xs);color:var(--ink3);line-height:1.6;margin:var(--s2) var(--s5) 0}
+
+/* 움직임 줄이기 설정을 켠 사용자 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
 
+<!-- ⓪ 처음 시작 화면 (처음 한 번만, 설정에서 다시 보기 가능) -->
+<section class="ob" id="ob-splash">
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+  <b>우리집 지킴이</b>
+  <p>보이지 않는 곳까지 함께 지켜요</p>
+</section>
+
+<section class="ob" id="ob-intro">
+  <div class="ob-top"><button class="skip" data-go="perm">건너뛰기</button></div>
+  <div class="slides" id="slides">
+    <div class="slide">
+      <div class="art"><svg viewBox="0 0 200 160"><path d="M40 82 100 34l60 48v62H40z" fill="#fff" stroke="#191f28" stroke-width="3" stroke-linejoin="round"/><rect x="84" y="104" width="32" height="40" rx="4" fill="#e8f3ff"/><circle cx="150" cy="44" r="20" fill="#2272eb"/><path d="M142 44l6 6 10-11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h1>집 안의 위험을<br>대신 지켜봐요</h1>
+      <p class="desc">카메라가 움직임·소리·말을 함께 살피고 위험해 보이면 바로 알려드려요.</p>
+    </div>
+    <div class="slide">
+      <div class="art"><svg viewBox="0 0 200 160"><rect x="30" y="36" width="140" height="14" rx="7" fill="#fff"/><rect x="30" y="36" width="38" height="14" rx="7" fill="#2272eb"/><rect x="30" y="74" width="140" height="14" rx="7" fill="#fff"/><rect x="30" y="74" width="120" height="14" rx="7" fill="#f59f00"/><rect x="30" y="112" width="140" height="14" rx="7" fill="#fff"/><rect x="30" y="112" width="50" height="14" rx="7" fill="#2272eb"/><path d="M128 22v120" stroke="#dc2638" stroke-width="2" stroke-dasharray="4 4"/></svg></div>
+      <h1>세 가지를 합쳐<br>잘못된 알림을 줄여요</h1>
+      <p class="desc">TV 소리처럼 한 가지만 튀는 경우엔 조용히 기록만 하고, 정말 위험할 때만 알려요.</p>
+    </div>
+    <div class="slide">
+      <div class="art"><svg viewBox="0 0 200 160"><path d="M40 82 100 34l60 48v62H40z" fill="#fff" stroke="#191f28" stroke-width="3" stroke-linejoin="round"/><path d="M88 98v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#2272eb" stroke-width="4"/><rect x="80" y="96" width="40" height="32" rx="6" fill="#2272eb"/><circle cx="100" cy="112" r="4" fill="#fff"/></svg></div>
+      <h1>영상은 집 밖으로<br>나가지 않아요</h1>
+      <p class="desc">모든 분석은 집 안 기기에서 끝나고, 앱에는 위험 점수만 전달돼요.</p>
+    </div>
+  </div>
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+  <div class="ob-foot"><button class="btn" id="introNext">다음</button></div>
+</section>
+
+<section class="ob" id="ob-perm">
+  <div class="ob-top"><button class="back" data-go="intro" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="steps"><i class="on"></i><i></i><i></i></div></div>
+  <div class="ob-body">
+    <div class="ob-ic"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+    <h1>위험할 때<br>바로 알려드릴게요</h1>
+    <p class="desc">알림을 허용해야 앱을 닫아 두어도 위험 상황을 놓치지 않아요.</p>
+    <div class="noti"><span class="nic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></span><div><small><span>우리집 지킴이</span><span>지금</span></small><b>위험 상황이 감지됐어요</b><span>거실 · 종합 위험 점수 0.79</span></div></div>
+  </div>
+  <div class="ob-foot"><button class="btn" id="permBtn">알림 허용하기</button><button class="btn-ghost" data-go="device">나중에 할게요</button></div>
+</section>
+
+<section class="ob" id="ob-device">
+  <div class="ob-top"><button class="back" data-go="perm" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="steps"><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="ob-body">
+    <h1>집 안 기기를<br>연결해 주세요</h1>
+    <p class="desc">기기 화면에 보이는 숫자 6자리를 입력해 주세요.</p>
+    <div class="field"><label for="code">연결 코드</label><input class="code" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+    <p class="hint">시연용이라 아무 숫자 6자리나 넣으면 연결돼요.</p>
+    <div class="conn" id="conn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><div>기기가 연결됐어요<small>지킴이 홈 기기 · 신호 양호</small></div></div>
+  </div>
+  <div class="ob-foot"><button class="btn" id="connBtn" disabled>연결하기</button></div>
+</section>
+
+<section class="ob" id="ob-setup">
+  <div class="ob-top"><button class="back" data-go="device" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="ob-body">
+    <h1>마지막으로<br>몇 가지만 알려 주세요</h1>
+    <div class="field"><label>카메라를 둔 곳</label><div class="picks" id="picks"><button class="pick" data-r="거실">거실</button><button class="pick" data-r="안방">안방</button><button class="pick" data-r="아이 방">아이 방</button><button class="pick" data-r="주방">주방</button></div></div>
+    <div class="field"><label for="obPhone">위험할 때 연락할 번호</label><input type="tel" id="obPhone" placeholder="010-0000-0000" autocomplete="tel"></div>
+    <p class="hint">나중에 설정에서 바꿀 수 있어요.</p>
+  </div>
+  <div class="ob-foot"><button class="btn" id="setupBtn">완료</button></div>
+</section>
+
+<section class="ob" id="ob-done">
+  <div class="ob-body">
+    <div class="done-ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1>준비가 끝났어요</h1>
+    <p class="desc" id="doneMsg"></p>
+  </div>
+  <div class="ob-foot"><button class="btn" id="startBtn">시작하기</button></div>
+</section>
+
 <!-- ① 실시간 -->
 <main class="view on" id="v-live">
-  <div class="top"><div><b>우리집 지킴이</b><div class="room">거실 카메라 · 5초마다 갱신</div></div><span class="chip ok" id="liveChip">✓ 정상</span></div>
-  <button class="banner" id="liveBanner"><span>⚠ 위험 상황이 감지됐어요</span><span>확인 ›</span></button>
-  <div class="scorecard" style="margin-top:4px"><div><div class="lbl">종합 위험 점수</div><div class="num" id="liveNum">0.00</div></div><div class="lbl" style="text-align:right">세 갈래를<br>합친 값</div></div>
-  <div class="sec"><span>갈래별 위험율</span><span>지금 이 순간</span></div>
+  <div class="top"><div><b>우리집 지킴이</b><div class="room" id="roomLbl">거실 카메라</div></div><span class="live"><i></i>실시간</span></div>
+  <button class="banner" id="liveBanner"><span>확인하지 않은 위험 알림이 있어요</span><span>보기 ›</span></button>
+  <section class="hero" id="liveHero" data-lv="0">
+    <div class="hero-row"><span class="hero-ic"></span><div class="hero-txt"><div class="hero-title" id="liveTitle"></div><div class="hero-sub" id="liveSub"></div></div></div>
+    <div class="hero-score"><span id="liveBasis">종합 위험 점수</span><b id="liveNum">0.00</b></div>
+    <div class="gauge"><i></i><em style="left:40%"></em><em style="left:70%"></em></div>
+    <div class="gscale"><span style="left:0">0</span><span style="left:40%">의심 0.4</span><span style="left:70%">위험 0.7</span><span style="left:100%">1</span></div>
+  </section>
+  <div class="sec"><span>항목별 위험도</span></div>
   <div class="hchart" id="liveChart"></div>
-  <div class="privacy">🔒 원본 영상은 집 안 기기에만 저장돼요</div>
-  <div class="updated" id="updated"></div>
+  <div class="meta">
+    <span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>원본 영상은 집 안 기기에만 저장돼요</span>
+    <span id="updated"></span>
+  </div>
   <div class="demo">
-    <div class="lbl">시연용 · 상황 바꿔 보기 (예시값)</div>
+    <div class="lbl">시연 모드 · 상황 바꿔 보기</div>
     <div class="seg" id="seg"><button data-s="normal" class="sel">평상시</button><button data-s="tv">TV 액션 영화</button><button data-s="danger">실제 다툼</button></div>
     <p id="fuseMsg"></p>
   </div>
@@ -174,24 +456,44 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 
 <!-- ② 알림 기록 -->
 <main class="view" id="v-log">
-  <div class="top"><div><b>알림 기록</b><div class="room">의심은 조용히 기록, 위험은 즉시 알림</div></div></div>
+  <div class="top"><div><b>알림 기록</b><div class="room">의심은 조용히 기록하고, 위험은 바로 알려요</div></div></div>
   <div class="list" id="logList"></div>
 </main>
 
-<!-- ②-1 알림 상세 (기록에서 하나를 열었을 때) -->
+<!-- ②-1 알림 상세 -->
 <main class="view" id="v-detail">
-  <div class="top"><div style="display:flex;align-items:center"><button class="back" id="backBtn" aria-label="뒤로">‹</button><div><b id="dTitle">위험 알림</b><div class="room" id="dRoom"></div></div></div><span class="chip" id="dChip"></span></div>
-  <div class="scorecard"><div><div class="lbl">종합 위험 점수</div><div class="num" id="dNum"></div></div><div class="lbl" style="text-align:right" id="dThr"></div></div>
-  <div class="sec"><span>갈래별 위험율</span><span>감지 시점</span></div>
+  <div class="top"><div style="display:flex;align-items:center"><button class="back" id="backBtn" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="dTitle">위험 알림</b><div class="room" id="dRoom"></div></div></div></div>
+  <section class="sum" id="dHero" data-lv="2">
+    <div class="sum-top"><span class="sum-lbl" id="dBasis">종합 위험 점수</span><span class="chip" id="dChip"></span></div>
+    <b class="sum-num" id="dNum"></b>
+    <div class="gauge"><i></i><em style="left:40%"></em><em style="left:70%"></em></div>
+    <div class="gscale"><span style="left:0">0</span><span style="left:40%">의심 0.4</span><span style="left:70%">위험 0.7</span><span style="left:100%">1</span></div>
+    <div class="sum-msg"><span class="sum-ic"></span><span id="dThr"></span></div>
+  </section>
+  <div class="sec"><span>항목별 위험도</span></div>
   <div class="hchart" id="alertChart"></div>
-  <div class="sec"><span>최근 30초 위험율 변화</span><span>5초 단위</span></div>
-  <div class="chart" id="timeChart"></div>
-  <div class="txl" id="timeLbl"></div>
-  <div class="legend"><span class="v">비전</span><span class="a">음성</span><span class="t">텍스트</span></div>
-  <div class="sec"><span>무엇을 봤나요?</span></div>
+  <div class="sec"><span>최근 30초 변화</span></div>
+  <div class="tcard">
+    <div class="chart" id="timeChart"></div>
+    <div class="txl" id="timeLbl"></div>
+    <div class="legend"><span class="v">영상</span><span class="a">소리</span><span class="t">대화</span></div>
+  </div>
+  <div class="sec"><span>무엇을 감지했나요?</span></div>
   <div class="evid" id="evid"></div>
-  <div class="actions"><button id="okBtn">괜찮아요</button><button id="callBtn">전화하기</button><button class="sos" id="sosBtn">112 신고</button></div>
+  <div class="actions"><button id="fbBtn">잘못 울렸어요</button><button class="call" id="callBtn">전화하기</button><button class="sos" id="sosBtn">112 신고</button></div>
 </main>
+
+<!-- 잘못 울린 알림 알려 주기 (아래에서 올라오는 시트) -->
+<div class="sheet-bg" id="fbSheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="grab"></div>
+    <h2 id="fbTitle">어떤 상황이었나요?</h2>
+    <p class="desc">알려 주시면 집 안 기기가 비슷한 상황을 헷갈리지 않도록 우리 집에 맞춰 학습해요. 영상·소리는 집 밖으로 나가지 않아요.</p>
+    <div class="picks" id="fbPicks"><button class="pick" data-f="tv">TV·영상 소리</button><button class="pick" data-f="kids">아이들 놀이</button><button class="pick" data-f="exercise">운동·청소</button><button class="pick" data-f="pet">반려동물</button><button class="pick" data-f="talk">가족 간 큰 대화</button><button class="pick" data-f="etc">기타</button></div>
+    <div class="ob-foot"><button class="btn" id="fbSend" disabled>알려 주기</button><button class="btn-ghost" id="fbCancel">취소</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <!-- ③ 설정 -->
 <main class="view" id="v-set">
@@ -200,45 +502,73 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   <div class="group"><label class="row">집·가족 번호<input type="tel" id="phone" placeholder="010-0000-0000" autocomplete="tel"></label></div>
   <div class="sec"><span>알림 기준</span></div>
   <div class="group">
-    <div class="row"><b class="chip warn">● 의심</b><span>종합 0.4 이상 · 조용히 기록</span></div>
-    <div class="row"><b class="chip danger">▲ 위험</b><span>종합 0.7 이상 · 즉시 알림</span></div>
+    <div class="row"><b class="chip warn">의심</b><span>종합 0.4 이상 · 조용히 기록</span></div>
+    <div class="row"><b class="chip danger">위험</b><span>종합 0.7 이상 · 즉시 알림</span></div>
   </div>
-  <div class="sec"><span>세 갈래와 담당</span></div>
-  <div class="group"><div class="team">
-    <span class="who v"><i>문</i>비전 · 문호</span><span class="who a"><i>은</i>음성 · 은빈</span><span class="who t"><i>혜</i>텍스트 · 혜영</span>
-  </div></div>
+  <div class="sec"><span>집 안 기기</span></div>
+  <div class="group">
+    <div class="row"><span class="l"><span id="devLbl">거실 카메라</span><small id="devSub">마지막 분석 —</small></span><b class="chip ok">연결됨</b></div>
+    <button class="row" id="camSw" role="switch" aria-checked="true"><span class="l">카메라<small></small></span><i class="sw"></i></button>
+    <button class="row" id="micSw" role="switch" aria-checked="true"><span class="l">마이크<small></small></span><i class="sw"></i></button>
+  </div>
+  <p class="note">카메라나 마이크를 끄면 남은 정보만으로 판단해요.</p>
+  <div class="sec"><span>우리 집 맞춤 학습</span></div>
+  <div class="group">
+    <div class="row">잘못 울렸다고 알려 준 알림<span id="fbCnt">0건</span></div>
+    <div class="row">마지막 학습<span>3일 전</span></div>
+    <div class="row">집 밖으로 보낸 영상·소리<span>0건</span></div>
+  </div>
+  <p class="note">학습은 집 안 기기에서 해요. 영상·소리는 집 밖으로 나가지 않아요.</p>
   <div class="sec"><span>데이터</span></div>
-  <div class="group"><button class="row danger-txt" id="resetBtn">알림 기록 초기화</button></div>
-  <p class="foot">🔒 원본 영상·소리는 집 안 기기에서만 처리하고<br>앱에는 위험율 숫자만 전달돼요.<br>캡스톤디자인 · 지도 김도현 교수님</p>
+  <div class="group"><button class="row link-txt" id="replayBtn">처음 화면 다시 보기</button><button class="row danger-txt" id="resetBtn">알림 기록 초기화</button></div>
 </main>
 
 <nav class="tabbar" id="tabbar">
-  <button data-tab="live" class="on"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>실시간</button>
-  <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>알림 기록<i class="dot" id="logDot"></i></button>
-  <button data-tab="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>설정</button>
+  <button data-tab="live" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>실시간</button>
+  <button data-tab="log"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>알림 기록<i class="dot" id="logDot"></i></button>
+  <button data-tab="set"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>설정</button>
 </nav>
 
 <script>
-// ---------- 예시 데이터 (실측값 아님, 발표자료와 같은 값) ----------
+// ---------- 예시 데이터 (실측값 아님) ----------
+// 갈래 값은 0~1 점수, 입력이 없으면 null.
+// 종합 점수는 최종 모델(late fusion)과 같이 '입력이 있는 갈래 점수의 평균'으로 계산한다.
 const S = {
-  normal:{v:.08,a:.12,t:.05,f:.09},
-  tv:    {v:.10,a:.78,t:.35,f:.41},
-  danger:{v:.81,a:.82,t:.74,f:.86},
+  normal:{v:.08,a:.12,t:null},   // 집에서는 대화가 없는 때가 대부분 → 텍스트 결측(no_speech)
+  tv:    {v:.12,a:.80,t:.38},
+  danger:{v:.81,a:.82,t:.74},
 };
 const EVID = {
-  normal:{v:'특별한 움직임 없음', a:'생활 소음', t:'일상 대화'},
-  tv:    {v:'큰 움직임 없음', a:'폭발음·고함 (TV 소리 추정)', t:'영화 대사로 보이는 말'},
+  normal:{v:'특별한 움직임 없음', a:'생활 소음', t:'말소리 없음'},
+  tv:    {v:'소파에 앉아 있음', a:'폭발음·고함 (TV 소리 추정)', t:'영화 대사로 보이는 말'},
   danger:{v:'밀치는 동작', a:'비명·충격음', t:'“하지 마!”'},
 };
 const MSG = {
-  normal:'세 막대 모두 기준선 아래 → <b>정상</b>. 알림 없이 조용히 지켜봅니다.',
-  tv:'<b>음성만</b> 높고 비전·텍스트는 낮음 → 종합 점수는 <b>의심</b>에 그침. TV 소리로 인한 헛알림을 막아요.',
-  danger:'<b>세 막대가 모두</b> 위험선 위 → 종합 <b>위험</b>. 보호자에게 즉시 알림이 갑니다.',
+  normal:'말소리가 없어 <b>대화는 빼고</b> 영상·소리로 판단해요. 둘 다 낮아 <b>정상</b>이에요.',
+  tv:'<b>소리만</b> 높고 영상·대화는 낮아서 종합은 <b>의심</b>에 그쳐요. TV 소리 때문에 알림이 잘못 가지 않아요.',
+  danger:'<b>영상·소리·대화 모두</b> 위험선을 넘어 종합도 <b>위험</b>이에요. 보호자에게 바로 알림이 가요.',
 };
-const ROW = {v:['비전','문','문호'], a:['음성','은','은빈'], t:['텍스트','혜','혜영']};
+// 갈래 입력이 없는 이유 (집 안 기기 모듈의 status와 같은 뜻)
+const STAT = {no_speech:'말소리 없음', cam_off:'카메라 꺼짐', mic_off:'마이크 꺼짐', missing_input:'입력 없음'};
+// 잘못 울린 알림 이유 (우리 집 맞춤 학습에 쓰임)
+const FBTXT = {tv:'TV·영상 소리', kids:'아이들 놀이', exercise:'운동·청소', pet:'반려동물', talk:'가족 간 큰 대화', etc:'기타'};
+// 사용자에게 보이는 항목 이름 · 아이콘 · 설명 (내부 용어 비전/음성/텍스트 대신)
+const ROW = {
+  v:['영상', '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>', '움직임·동작'],
+  a:['소리', '<svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>', '비명·충격음'],
+  t:['대화', '<svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>', '말의 내용'],
+};
 const K = ['v','a','t'];
 const LV = f => f>=.7?2:f>=.4?1:0;
-const LVCLS = ['ok','warn','danger'], LVTXT = ['✓ 정상','● 의심','▲ 위험'];
+const LVCLS = ['ok','warn','danger'], LVTXT = ['정상','의심','위험'];
+const TITLE = ['지금은 안전해요','의심 신호가 있어요','위험 상황이 감지됐어요'];
+const SUB = ['위험 신호가 보이지 않아요','조용히 기록하고 계속 지켜보고 있어요','보호자에게 바로 알림을 보냈어요'];
+const ICON = [
+  '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>',
+  '<svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9L2.4 17.5a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17h.01"/></svg>',
+];
+const CHEV = '<svg class="i chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const $ = id => document.getElementById(id);
 const clamp = x => Math.round(Math.min(1,Math.max(0,x))*100)/100;
 const hms = t => new Date(t).toTimeString().slice(0,8);
@@ -247,104 +577,169 @@ const when = t => new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric'
 // 저장 (사파리 개인정보 보호 모드 등에서 막혀도 앱은 동작하게)
 const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } };
 const save = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} };
+let ROOM = load('room', '거실'); // 카메라를 둔 곳 (처음 시작 화면에서 고름)
+let dev = load('dev', {cam:true, mic:true}); // 시연용 카메라·마이크 켜짐 상태
 
-// ---------- 가로 막대 그래프 ----------
+// ---------- 종합 점수 (late fusion: 입력 있는 갈래의 평균) ----------
+const fuse = s => { const xs = K.map(k=>s[k]).filter(x=>x!=null); return xs.length ? clamp(xs.reduce((a,b)=>a+b,0)/xs.length) : null; };
+const basis = s => { const ks = K.filter(k=>s[k]!=null); return ks.length===3 ? '영상·소리·대화 종합' : ks.length ? ks.map(k=>ROW[k][0]).join('·')+' 종합' : '입력 없음'; };
+const why = (s,k) => STAT[(s.st||{})[k]] || STAT.missing_input;
+
+// ---------- 상태 카드 ----------
+function setHero(el, lv, f){
+  el.dataset.lv = lv;
+  el.querySelector('.hero-ic').innerHTML = ICON[lv];
+  el.querySelector('.gauge i').style.width = (f||0)*100+'%';
+}
+
+// ---------- 갈래별 막대 ----------
 function chart(el){
-  el.innerHTML = '<div class="hplot">' +
-    [0,.5,1].map(g=>`<div class="hgrid" style="left:${g*100}%">${g===.5?'':`<span>${g}</span>`}</div>`).join('') +
-    '<div class="hthr" style="left:40%"><em>의심 0.4</em></div><div class="hthr red" style="left:70%"><em>위험 0.7</em></div></div>' +
-    K.map(k=>{const [lbl,ini,who]=ROW[k];
-      return `<div class="zone ${k}" data-k="${k}"><span class="who ${k}"><i>${ini}</i>${who}</span>`+
-        `<div class="hrow"><b>${lbl}</b><div class="track"><div class="hbar"></div></div><span class="val"></span></div></div>`}).join('');
+  el.innerHTML = K.map(k=>{const [lbl,ini,who]=ROW[k];
+    return `<div class="brow ${k}" data-k="${k}"><div class="brow-head"><i class="ava">${ini}</i><b>${lbl}</b><small>${who}</small><span class="val"></span></div>`+
+      `<div class="track"><div class="hbar"></div><em class="tk" style="left:40%"></em><em class="tk red" style="left:70%"></em></div></div>`}).join('') +
+    '<div class="scale"><span><em class="tk"></em>의심 0.4</span><span><em class="tk red"></em>위험 0.7</span></div>';
 }
 function setBars(el, s){
-  el.querySelectorAll('.zone').forEach(z=>{
-    const x = s[z.dataset.k];
-    z.querySelector('.hbar').style.width = x*100+'%';
-    z.querySelector('.val').textContent = x.toFixed(2);
+  el.querySelectorAll('.brow').forEach(z=>{
+    const k = z.dataset.k, x = s[k], off = x==null;
+    z.classList.toggle('off', off);
+    z.querySelector('.hbar').style.width = off ? 0 : x*100+'%';
+    z.querySelector('.val').textContent = off ? why(s,k) : x.toFixed(2);
+    z.classList.toggle('hi', !off && x>=.7);
   });
 }
 const later = fn => requestAnimationFrame(()=>requestAnimationFrame(fn)); // 막대가 0에서 자라나게
 
 // ---------- 알림 기록 ----------
-function mkRec(time, s, sc, hist, done){
-  return {id:time, time, level:LV(s.f), f:s.f, v:s.v, a:s.a, t:s.t, hist, ev:EVID[sc], done};
+function mkRec(time, s, sc, hist, extra){
+  const f = s.f ?? fuse(s);
+  return Object.assign({id:time, time, room:ROOM, level:LV(f), f, v:s.v, a:s.a, t:s.t, st:s.st||{}, hist, ev:EVID[sc], done:false}, extra);
 }
 function seed(){ // 처음 열었을 때 보이는 예시 기록 2건
   const n = Date.now(), H = (end,T) => T.v.map((_,i)=>({time:end-(5-i)*5000, v:T.v[i], a:T.a[i], t:T.t[i]}));
   const t1 = n-2*3600e3, t2 = n-5*3600e3;
   return [
-    mkRec(t1, S.danger, 'danger', H(t1,{v:[.10,.12,.35,.78,.81,.62],a:[.15,.20,.55,.82,.79,.40],t:[.05,.10,.40,.74,.70,.30]}), true),
-    mkRec(t2, S.tv, 'tv', H(t2,{v:[.08,.09,.10,.11,.10,.10],a:[.20,.45,.70,.78,.76,.78],t:[.05,.15,.30,.35,.33,.35]}), true),
+    mkRec(t1, S.danger, 'danger', H(t1,{v:[.10,.12,.35,.78,.81,.62],a:[.15,.20,.55,.82,.79,.40],t:[.05,.10,.40,.74,.70,.30]}), {done:true}),
+    mkRec(t2, S.tv, 'tv', H(t2,{v:[.08,.09,.10,.11,.12,.12],a:[.20,.45,.70,.78,.76,.80],t:[.05,.15,.30,.35,.33,.38]}), {done:true, fb:'tv'}),
   ];
 }
 let recs = load('recs', null) || seed();
 function renderLog(){
   $('logList').innerHTML = recs.length ? recs.map(r=>
-    `<button class="rec ${LVCLS[r.level]}" data-id="${r.id}"><div>`+
-    `<b>${r.level===2?'위험 상황':'의심 상황'}${r.done?'':'<span class="new">확인 전</span>'}</b>`+
-    `<small>${when(r.time)} · 거실${r.level===1?' · 조용히 기록':''}</small></div>`+
-    `<span class="n">${r.f.toFixed(2)}</span></button>`).join('')
+    `<button class="rec ${LVCLS[r.level]}" data-id="${r.id}"><span class="ric">${ICON[r.level]}</span><div>`+
+    `<b>${r.level===2?'위험 상황':'의심 상황'}${r.level===2 && !r.done?'<span class="new">확인 전</span>':''}</b>`+
+    `<small>${when(r.time)} · ${r.room||ROOM}${r.fb?' · 잘못 울림으로 알려 줌':''}</small></div>`+
+    `<span class="n">${r.f.toFixed(2)}</span>${CHEV}</button>`).join('')
     : '<p class="empty">아직 기록이 없어요</p>';
   const unseen = recs.some(r=>r.level===2 && !r.done);
   $('logDot').classList.toggle('on', unseen);
   $('liveBanner').classList.toggle('on', unseen);
+  $('fbCnt').textContent = recs.filter(r=>r.fb).length+'건';
 }
 function addRec(r){ recs.unshift(r); recs = recs.slice(0,50); save('recs', recs); renderLog(); }
 
 // ---------- 알림 상세 ----------
 let cur = null;
 chart($('alertChart'));
+function setFbBtn(r){
+  $('fbBtn').textContent = r.fb ? '알려 주셨어요' : '잘못 울렸어요';
+  $('fbBtn').classList.toggle('done', !!r.fb);
+}
 function openRec(r){
   cur = r; show('detail');
+  if(!r.done){ r.done = true; save('recs', recs); renderLog(); } // 열어 보면 확인한 것으로
   $('dTitle').textContent = r.level===2 ? '위험 알림' : '의심 기록';
-  $('dRoom').textContent = `거실 · ${hms(r.hist[0].time)} ~ ${hms(r.time)}`;
+  $('dRoom').textContent = `${r.room||ROOM} · ${hms(r.hist[0].time)} ~ ${hms(r.time)}`;
   $('dChip').className = 'chip '+LVCLS[r.level]; $('dChip').textContent = LVTXT[r.level];
+  $('dBasis').textContent = '종합 위험 점수 · '+basis(r);
   $('dNum').textContent = r.f.toFixed(2);
-  $('dNum').style.color = r.level===2 ? 'var(--danger)' : '';
-  $('dThr').innerHTML = r.level===2 ? '기준 0.7<br>초과' : '기준 0.4 이상<br>0.7 미만';
-  $('okBtn').textContent = r.done ? '확인함 ✓' : '괜찮아요';
-  $('okBtn').classList.toggle('done', r.done);
+  $('dThr').textContent = r.fb ? `잘못 울린 알림(${FBTXT[r.fb]})으로 알려 주셨어요. 다음 학습 때 반영돼요`
+    : r.level===2 ? '위험 기준 0.7을 넘어 보호자에게 알렸어요' : '의심 기준 0.4 이상이라 조용히 기록했어요';
+  $('dHero').dataset.lv = r.level;
+  $('dHero').querySelector('.sum-ic').innerHTML = ICON[r.level];
+  $('dHero').querySelector('.gauge i').style.width = 0;
+  setFbBtn(r);
 
   const el = $('alertChart'); el.querySelectorAll('.hbar').forEach(b=>b.style.width=0);
   $('timeChart').innerHTML = '<div class="plot">' +
     [0,.5,1].map(g=>`<div class="gridl" style="bottom:${g*100}%"><span>${g}</span></div>`).join('') +
     '<div class="thr" style="bottom:70%"><em>위험 0.7</em></div>' +
-    r.hist.map(h=>`<div class="col">${K.map(k=>`<div class="bar ${k}" data-h="${h[k]}"></div>`).join('')}</div>`).join('') + '</div>';
+    r.hist.map(h=>`<div class="col">${K.map(k=>`<div class="bar ${k}" data-h="${h[k]??0}"></div>`).join('')}</div>`).join('') + '</div>';
   $('timeLbl').innerHTML = r.hist.map(h=>`<span>:${String(new Date(h.time).getSeconds()).padStart(2,'0')}</span>`).join('');
-  $('evid').innerHTML = K.map(k=>`<div class="ev ${k}"><b>${k==='t'?'말':ROW[k][0]}</b><span>${r.ev[k]}</span><strong>${r[k].toFixed(2)}</strong><span class="who ${k}"><i>${ROW[k][1]}</i>${ROW[k][2]}</span></div>`).join('');
+  $('evid').innerHTML = K.map(k=>{ const off = r[k]==null;
+    return `<div class="ev ${k}${off?' off':''}"><i class="ava">${ROW[k][1]}</i><div><small>${ROW[k][0]} · ${ROW[k][2]}</small><span>${off ? why(r,k) : r.ev[k]}</span></div><strong>${off ? '—' : r[k].toFixed(2)}</strong></div>`; }).join('');
   $('v-detail').scrollTop = 0;
-  later(()=>{ setBars(el, r); $('timeChart').querySelectorAll('.bar').forEach(b=>b.style.height=b.dataset.h*100+'%'); });
+  later(()=>{ setBars(el, r); $('dHero').querySelector('.gauge i').style.width = r.f*100+'%'; $('timeChart').querySelectorAll('.bar').forEach(b=>b.style.height=b.dataset.h*100+'%'); });
 }
 $('logList').onclick = e => { const b = e.target.closest('.rec'); if(b) openRec(recs.find(r=>r.id==b.dataset.id)); };
 $('backBtn').onclick = () => show('log');
-$('okBtn').onclick = () => { cur.done = true; save('recs', recs); renderLog(); show('log'); };
 $('callBtn').onclick = () => {
   const p = $('phone').value.replace(/[^0-9+]/g,'');
-  if(!p){ alert('설정에서 전화할 번호를 먼저 넣어 주세요.'); show('set'); $('phone').focus(); return; }
+  if(!p){ alert('설정에서 전화할 번호를 먼저 넣어 주세요.'); tab('set'); $('phone').focus(); return; }
   location.href = 'tel:'+p;
 };
 $('sosBtn').onclick = () => { if(confirm('112에 실제로 전화를 겁니다.\n계속할까요?')) location.href = 'tel:112'; };
 
+// ---------- 잘못 울린 알림 알려 주기 (우리 집 맞춤 학습용 피드백) ----------
+let fbPick = null;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 2600); }
+function sheet(on){
+  $('fbSheet').classList.toggle('on', on); $('fbSheet').setAttribute('aria-hidden', !on);
+  if(on){ fbPick = null; document.querySelectorAll('#fbPicks .pick').forEach(b=>b.classList.remove('sel')); $('fbSend').disabled = true; }
+}
+$('fbBtn').onclick = () => {
+  if(cur.fb){ if(confirm('잘못 울렸다는 표시를 취소할까요?')){ delete cur.fb; save('recs', recs); renderLog(); openRec(cur); } return; }
+  sheet(true);
+};
+$('fbPicks').onclick = e => { const b = e.target.closest('.pick'); if(!b) return;
+  fbPick = b.dataset.f; document.querySelectorAll('#fbPicks .pick').forEach(x=>x.classList.toggle('sel', x===b)); $('fbSend').disabled = false; };
+$('fbCancel').onclick = () => sheet(false);
+$('fbSheet').onclick = e => { if(e.target.id==='fbSheet') sheet(false); };
+$('fbSend').onclick = () => {
+  cur.fb = fbPick; save('recs', recs); renderLog(); sheet(false); openRec(cur);
+  toast('고마워요. 다음 학습 때 우리 집에 맞게 반영할게요');
+};
+
 // ---------- 실시간 화면 ----------
 // 지금은 예시값에 작은 흔들림을 더해 5초마다 갱신.
-// 나중에 Jetson 결과를 받으면 tick() 안의 r만 실제 값으로 바꾸면 됨.
-let scene = 'normal', prevLv = 0, hist = [];
+// 나중에 Jetson 결과를 받으면 sample()이 돌려주는 값만 실제 값으로 바꾸면 됨.
+let scene = 'normal', prevLv = 0;
+function sample(){
+  const b = S[scene], j = () => (Math.random()-.5)*.04, r = {time:Date.now(), st:{}};
+  K.forEach(k=>{
+    let x = b[k]==null ? null : clamp(b[k]+j()), st = b[k]==null ? 'no_speech' : null;
+    if(!dev.cam && k==='v'){ x = null; st = 'cam_off'; }
+    if(!dev.mic && k!=='v'){ x = null; st = 'mic_off'; }
+    r[k] = x; if(st) r.st[k] = st;
+  });
+  r.f = fuse(r);
+  return r;
+}
+// 앱을 켜자마자 알림이 생겨도 30초 그래프가 비지 않게 평상시 값으로 미리 채워 둠
+let hist = Array.from({length:5}, (_,i) => ({time:Date.now()-(5-i)*5000, v:S.normal.v, a:S.normal.a, t:S.normal.t}));
 chart($('liveChart'));
 function tick(){
-  const b = S[scene], j = () => (Math.random()-.5)*.06;
-  const r = {time:Date.now(), v:clamp(b.v+j()), a:clamp(b.a+j()), t:clamp(b.t+j())};
-  const f = clamp(b.f+j()); r.f = LV(f)===LV(b.f) ? f : b.f; // 흔들림 때문에 단계가 바뀌지 않게
+  const r = sample();
   hist = [...hist.slice(-5), r];
-
   setBars($('liveChart'), r);
-  const lv = LV(r.f);
-  $('liveNum').textContent = r.f.toFixed(2);
-  $('liveNum').style.color = lv===2 ? 'var(--danger)' : '';
-  $('liveChip').className = 'chip '+LVCLS[lv]; $('liveChip').textContent = LVTXT[lv];
   $('updated').textContent = hms(r.time)+' 갱신';
+  $('devSub').textContent = '마지막 분석 '+hms(r.time)+' · 5초마다';
+  $('liveBasis').textContent = '종합 위험 점수 · '+basis(r);
 
-  if(lv > prevLv) addRec(mkRec(r.time, r, scene, hist.map(({time,v,a,t})=>({time,v,a,t})), false));
+  if(r.f==null){ // 카메라·마이크가 모두 꺼짐
+    setHero($('liveHero'), 0, 0);
+    $('liveTitle').textContent = '지금은 지켜볼 수 없어요';
+    $('liveSub').textContent = '카메라와 마이크가 모두 꺼져 있어요';
+    $('liveNum').textContent = '—';
+    prevLv = 0; return;
+  }
+  const lv = LV(r.f);
+  setHero($('liveHero'), lv, r.f);
+  $('liveTitle').textContent = TITLE[lv];
+  $('liveSub').textContent = SUB[lv];
+  $('liveNum').textContent = r.f.toFixed(2);
+
+  if(lv > prevLv) addRec(mkRec(r.time, r, scene, hist.map(({time,v,a,t})=>({time,v,a,t}))));
   prevLv = lv;
 }
 function setScene(s){
@@ -360,6 +755,14 @@ $('liveBanner').onclick = () => { const r = recs.find(r=>r.level===2 && !r.done)
 $('phone').value = load('phone', '');
 $('phone').oninput = e => save('phone', e.target.value);
 $('resetBtn').onclick = () => { if(confirm('알림 기록을 처음 예시 상태로 되돌릴까요?')){ recs = seed(); save('recs', recs); renderLog(); } };
+function setDev(){
+  $('camSw').setAttribute('aria-checked', dev.cam); $('micSw').setAttribute('aria-checked', dev.mic);
+  $('camSw').querySelector('small').textContent = dev.cam ? '켜짐' : '꺼짐 · 영상 없이 판단 중';
+  $('micSw').querySelector('small').textContent = dev.mic ? '켜짐' : '꺼짐 · 소리·대화 없이 판단 중';
+  save('dev', dev);
+}
+$('camSw').onclick = () => { dev.cam = !dev.cam; setDev(); tick(); };
+$('micSw').onclick = () => { dev.mic = !dev.mic; setDev(); tick(); };
 
 // ---------- 화면 전환 ----------
 function show(v){ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on', x.id==='v-'+v)); }
@@ -370,9 +773,77 @@ function tab(t){
 }
 $('tabbar').onclick = e => { const b = e.target.closest('button'); if(b) tab(b.dataset.tab); };
 
+// ---------- 처음 시작 화면 ----------
+function setRoom(r){
+  ROOM = r; save('room', r);
+  $('roomLbl').textContent = $('devLbl').textContent = r+' 카메라';
+  document.querySelectorAll('#picks .pick').forEach(b=>b.classList.toggle('sel', b.dataset.r===r));
+}
+function ob(step){
+  document.body.classList.add('onb');
+  document.querySelectorAll('.ob').forEach(x=>x.classList.toggle('on', x.id==='ob-'+step));
+  if(step==='intro') goSlide(0);
+  if(step==='setup') $('obPhone').value = $('phone').value;
+  if(step==='done') $('doneMsg').textContent = `지금부터 ${ROOM}을 함께 지켜볼게요.`;
+}
+function obStart(){ ob('splash'); setTimeout(()=>{ if($('ob-splash').classList.contains('on')) ob('intro'); }, 1500); }
+function obEnd(){
+  save('onboarded', true);
+  document.body.classList.remove('onb');
+  document.querySelectorAll('.ob').forEach(x=>x.classList.remove('on'));
+  tab('live');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b) ob(b.dataset.go); });
+$('ob-splash').onclick = () => ob('intro');
+
+// 소개 슬라이드: 넘길 때마다 점 표시와 버튼 글자 바꾸기
+let slide = 0;
+const slides = $('slides'), N = slides.children.length;
+function goSlide(i){ slides.scrollTo({left:i*slides.clientWidth, behavior:'smooth'}); }
+slides.onscroll = () => {
+  slide = Math.round(slides.scrollLeft / slides.clientWidth);
+  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on', i===slide));
+  $('introNext').textContent = slide===N-1 ? '계속하기' : '다음';
+};
+$('introNext').onclick = () => slide < N-1 ? goSlide(slide+1) : ob('perm');
+
+// 알림 권한 (브라우저가 지원하면 실제로 물어봄)
+$('permBtn').onclick = () => {
+  const next = () => ob('device');
+  try{ 'Notification' in window ? Promise.resolve(Notification.requestPermission()).catch(()=>{}).then(next) : next(); }catch(e){ next(); }
+};
+
+// 기기 연결 (시연용: 숫자 6자리면 연결됨)
+let connected = false;
+$('code').oninput = e => {
+  e.target.value = e.target.value.replace(/\D/g,'').slice(0,6);
+  if(!connected) $('connBtn').disabled = e.target.value.length < 6;
+};
+$('connBtn').onclick = () => {
+  if(connected) return ob('setup');
+  const b = $('connBtn'); b.disabled = true; b.textContent = '연결하는 중…';
+  setTimeout(()=>{ connected = true; $('conn').classList.add('on'); $('code').disabled = true; b.disabled = false; b.textContent = '다음'; }, 1200);
+};
+
+// 카메라 위치·연락처
+$('picks').onclick = e => { const b = e.target.closest('.pick'); if(b) setRoom(b.dataset.r); };
+$('setupBtn').onclick = () => {
+  $('phone').value = $('obPhone').value; save('phone', $('obPhone').value);
+  ob('done');
+};
+$('startBtn').onclick = obEnd;
+$('replayBtn').onclick = () => {
+  connected = false; $('code').value = ''; $('code').disabled = false; $('conn').classList.remove('on');
+  $('connBtn').textContent = '연결하기'; $('connBtn').disabled = true;
+  obStart();
+};
+
+setRoom(ROOM);
+setDev();
 renderLog();
 setScene('normal');
 setInterval(tick, 5000);
+if(!load('onboarded', false)) obStart();
 </script>
 </body>
 </html>
